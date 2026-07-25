@@ -825,3 +825,21 @@ def test_svg_gradient_color_ops_before_path():
     lineto_offset = pdf.find(b'100 5 l')
     assert lineto_offset != -1
     assert cs_offset < lineto_offset
+
+
+@assert_no_logs
+@pytest.mark.parametrize(('maxlength', 'expected'), [
+    ('12', b'12'),
+    (' 10', b'10'),
+    ('\u0661\u0662', None),
+    ('abc', None),
+])
+def test_input_maxlength(maxlength, expected):
+    # Regression test for #2721. HTML attributes use the ASCII-only rules for
+    # parsing non-negative integers, so non-ASCII digits are invalid, but
+    # str.isdigit() accepted them and wrote them straight into /MaxLen.
+    pdf = FakeHTML(string=(
+        f'<form><input type="text" name="a" maxlength="{maxlength}"></form>'
+    )).write_pdf(uncompressed_pdf=True, pdf_forms=True)
+    match = re.search(rb'/MaxLen ([^\s/>\]]+)', pdf)
+    assert (match.group(1) if match else None) == expected
