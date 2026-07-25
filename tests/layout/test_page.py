@@ -1793,3 +1793,30 @@ def test_running_float():
         Hello!
       </footer>
     ''')
+
+
+@assert_no_logs
+def test_running_absolute_overflow():
+    # Regression test for #2857.
+    render_pages('''
+      <style>
+        header {
+          position: running(header);
+        }
+        header div {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+        }
+        @page {
+          size: 100px 100px;
+          margin: 50px 10px 10px 10px;
+          @top-center {
+            content: element(header);
+            width: 100%;
+          }
+        }
+      </style>
+      <header><div>''' + '<p>abc</p>' * 20 + '''</div></header>
+    ''')
