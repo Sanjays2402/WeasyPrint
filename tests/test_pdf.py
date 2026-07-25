@@ -825,3 +825,19 @@ def test_svg_gradient_color_ops_before_path():
     lineto_offset = pdf.find(b'100 5 l')
     assert lineto_offset != -1
     assert cs_offset < lineto_offset
+
+
+@assert_no_logs
+@pytest.mark.parametrize('maxlength', ['\u0665', 'abc', '-5', ''])
+def test_pdf_form_maxlength_non_ascii_digits(maxlength):
+    # maxlength follows the HTML rules for parsing non-negative integers, which
+    # accept ASCII digits only, so no MaxLen entry is emitted for these values.
+    pdf = FakeHTML(
+        string=f'<input maxlength="{maxlength}">').write_pdf(pdf_forms=True)
+    assert b'/MaxLen' not in pdf
+
+
+@assert_no_logs
+def test_pdf_form_maxlength_ascii_digits():
+    pdf = FakeHTML(string='<input maxlength="5">').write_pdf(pdf_forms=True)
+    assert b'/MaxLen 5' in pdf
