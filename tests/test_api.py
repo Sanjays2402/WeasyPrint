@@ -791,6 +791,23 @@ def test_pdf_inputs(html, fields):
     assert b'AcroForm' not in stdout
 
 
+@pytest.mark.parametrize(('maxlength', 'field'), [
+    ('12', b'/MaxLen 12'),
+    # Non-ASCII digits are not valid HTML integers, even though
+    # str.isdigit() is true for them.
+    ('\u0661\u0662', None),
+    ('abc', None),
+    ('-3', None),
+])
+def test_pdf_input_maxlength(maxlength, field):
+    html = f'<input style="appearance: auto" maxlength="{maxlength}">'
+    pdf = FakeHTML(string=html).write_pdf(pdf_forms=True)
+    if field is None:
+        assert b'/MaxLen' not in pdf
+    else:
+        assert field in pdf
+
+
 @pytest.mark.parametrize(('css', 'with_forms', 'without_forms'), [
     ('appearance: auto', True, True),
     ('appearance: none', False, False),
