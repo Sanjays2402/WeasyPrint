@@ -791,6 +791,24 @@ def test_pdf_inputs(html, fields):
     assert b'AcroForm' not in stdout
 
 
+@pytest.mark.parametrize(('maxlength', 'field'), [
+    ('5', '/MaxLen 5'),
+    ('12abc', '/MaxLen 12'),
+    ('\u0663', None),
+    ('abc', None),
+    ('-3', None),
+])
+def test_pdf_input_maxlength(maxlength, field):
+    stdout = io.BytesIO()
+    FakeHTML(string=f'<input maxlength="{maxlength}">').write_pdf(
+        stdout, pdf_forms=True)
+    pdf = stdout.getvalue()
+    if field is None:
+        assert b'/MaxLen' not in pdf
+    else:
+        assert field.encode() in pdf
+
+
 @pytest.mark.parametrize(('css', 'with_forms', 'without_forms'), [
     ('appearance: auto', True, True),
     ('appearance: none', False, False),
