@@ -805,11 +805,13 @@ def auto_table_layout(context, box, containing_block):
                 upper_guess = guess
             else:
                 break
-        if upper_guess == lower_guess:
+        added_widths = [
+            upper_guess[i] - lower_guess[i] for i in range(len(grid))]
+        if upper_guess == lower_guess or not sum(added_widths):
+            # The two guesses have the same total width, there is nothing to
+            # distribute between them.
             table.column_widths = upper_guess
         else:
-            added_widths = [
-                upper_guess[i] - lower_guess[i] for i in range(len(grid))]
             available_ratio = (assignable_width - sum(lower_guess)) / sum(added_widths)
             table.column_widths = [
                 lower_guess[i] + added_widths[i] * available_ratio

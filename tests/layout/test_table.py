@@ -3647,3 +3647,26 @@ def test_table_inline_atomic_nowrap():
     table_wrapper, = div.children
     assert div.width == 0
     assert table_wrapper.width == 6
+
+
+@assert_no_logs
+def test_table_auto_layout_equal_guess_sums():
+    # Regression test for #2842.
+    # The lower and upper width guesses are different vectors with equal sums,
+    # so the widths to distribute between them add up to zero.
+    render_pages(
+        '<table style="border-spacing:0;width:136.66666666666487px">'
+        '<tr>'
+        '<th rowspan="2" style="width:40%;padding:1px">'
+        '<span style="display:inline-block;width:20px;height:8px"></span></th>'
+        '<th colspan="2" style="padding:1px">'
+        '<span style="display:inline-block;width:80px;height:8px"></span></th>'
+        '</tr>'
+        '<tr>'
+        '<th style="padding:1px">'
+        '<span style="display:inline-block;width:10px;height:8px"></span></th>'
+        '<th style="padding:1px">'
+        '<span style="display:inline-block;width:8px;height:8px"></span>'
+        '<span style="display:inline-block;width:8px;height:8px"></span></th>'
+        '</tr>'
+        '</table>')
