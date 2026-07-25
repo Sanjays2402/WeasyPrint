@@ -825,3 +825,20 @@ def test_svg_gradient_color_ops_before_path():
     lineto_offset = pdf.find(b'100 5 l')
     assert lineto_offset != -1
     assert cs_offset < lineto_offset
+
+
+@assert_no_logs
+def test_form_maxlength_non_ascii_digits():
+    # Regression test for #2721.
+    pdf = FakeHTML(string='''
+      <form><input type="text" name="a" maxlength="\u0665"></form>
+    ''').write_pdf(uncompressed_pdf=True, pdf_forms=True)
+    assert b'/MaxLen' not in pdf
+
+
+@assert_no_logs
+def test_form_maxlength_ascii_digits():
+    pdf = FakeHTML(string='''
+      <form><input type="text" name="a" maxlength="5"></form>
+    ''').write_pdf(uncompressed_pdf=True, pdf_forms=True)
+    assert b'/MaxLen 5' in pdf
