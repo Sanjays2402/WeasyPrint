@@ -825,3 +825,22 @@ def test_svg_gradient_color_ops_before_path():
     lineto_offset = pdf.find(b'100 5 l')
     assert lineto_offset != -1
     assert cs_offset < lineto_offset
+
+
+@assert_no_logs
+@pytest.mark.parametrize(('maxlength', 'result'), [
+    ('5', b'/MaxLen 5'),
+    ('  7 ', b'/MaxLen 7'),
+    ('\u0665', None),  # Arabic-Indic digit five
+    ('-3', None),
+    ('abc', None),
+])
+def test_form_input_maxlength(maxlength, result):
+    # Regression test for #2721.
+    pdf = FakeHTML(string=(
+        f'<form><input type="text" name="a" maxlength="{maxlength}"></form>'
+    )).write_pdf(uncompressed_pdf=True, pdf_forms=True)
+    if result is None:
+        assert b'/MaxLen' not in pdf
+    else:
+        assert result in pdf
