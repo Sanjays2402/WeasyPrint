@@ -495,8 +495,12 @@ def margin_box_content_layout(context, page, box):
         discard=False, max_lines=None)
     assert resume_at is None
     for absolute_box in positioned_boxes:
+        # Margin boxes are not fragmented, as the block layout above asserts.
+        # Use the same bottom space so that overflowing absolute descendants
+        # are not registered as broken out-of-flow boxes: there is no block
+        # formatting context left to resume them into.
         absolute_layout(
-            context, absolute_box, box, positioned_boxes, bottom_space=0,
+            context, absolute_box, box, positioned_boxes, bottom_space=-inf,
             skip_stack=None)
 
     vertical_align = box.style['vertical_align']

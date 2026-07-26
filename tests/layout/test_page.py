@@ -1793,3 +1793,29 @@ def test_running_float():
         Hello!
       </footer>
     ''')
+
+
+@assert_no_logs
+def test_running_absolute_overflow():
+    # Regression test for issue #2857.
+    render_pages('''
+      <style>
+        footer {
+          position: running(footer);
+        }
+        div {
+          position: absolute;
+          top: 0;
+        }
+        @page {
+          size: 100px;
+          margin: 50px 10px 10px;
+          @top-center {
+            content: element(footer);
+          }
+        }
+      </style>
+      <footer>
+        <div>%s</div>
+      </footer>
+    ''' % ('<p>abc</p>' * 20))
